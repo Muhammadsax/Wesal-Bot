@@ -1,46 +1,79 @@
 # bot/messages.py
 
-DAY_ONE_TASKS = {
-    "title": "اليوم الأول: راحة واحتساب",
-    "description": "تقديراً للألم الجسدي المعتاد في هذا اليوم، أنتِ معفاة من المهام المتعدية.",
-    "spiritual_act": "عبادة الصبر على التعب الجسدي والألم، واحتساب هذا الوقت لله."
+# الرسالة التحفيزية المطلوبة في المعالج
+MOTIVATIONAL_RESPONSE = "*ما شاء الله هنيئاً لكِ\!* ثباتكِ على الطاعة دليل صدق المحبة والامتثال\."
+
+# مصفوفة المهام المتغيرة للأيام السبعة (بناءً على المستند)
+VARIABLE_TASKS = [
+    {"title": "الراحة والاحتساب", "desc": "تقديراً للتعب الجسدي في أول الأيام، احتسبي سكونكِ عبادة\."},
+    {"title": "صدقة خفية", "desc": "بنية القَبول والطهر، ولو بالقليل\."},
+    {"title": "جبر الخواطر", "desc": "كلمة طيبة لأهل بيتكِ أو رسالة إحسان\."},
+    {"title": "سقاية ماء", "desc": "لإنسان أو طير أو حيوان بنية الشفاء\."},
+    {"title": "الدعاء بظهر الغيب", "desc": "دعوة صادقة لغيركِ بما تحبين لنفسكِ\."},
+    {"title": "الاستغفار بالأسحار", "desc": "خصصي وقتاً قصيراً للاستغفار بنية التوفيق\."},
+    {"title": "تأمل النعم", "desc": "كتابة ثلاث نعم رزقكِ الله إياها هذا الأسبوع\."}
+]
+
+# بيانات المسارات الثابتة
+TRACKS_DATA = {
+    "path_sumo_intensive": {
+        "name": "سمو \(مكثف\)",
+        "display_name": "سمو",
+        "quran": "ورد الورد القرآني: ختمة فمي بشوق",
+        "dhikr": "ورد الصلاة على النبي: ١٠٠٠ مرة"
+    },
+    "path_sadad_medium": {
+        "display_name": "سداد",
+        "quran": "ورد الورد القرآني: جزءان كاملان",
+        "dhikr": "ورد الصلاة على النبي: ٢٠٠ مرة"
+    },
+    "path_sakinah_easy": {
+        "display_name": "سكينة",
+        "quran": "ورد الورد القرآني: حزب واحد",
+        "dhikr": "ورد الصلاة على النبي: ١٠٠ مرة"
+    }
 }
 
-def get_daily_message(track_key: str, day_number: int = 1) -> str:
+def get_daily_message(track_key: str, day_index: int = 0) -> str:
     """
     Generates the daily message based on the track and day number.
-    Formats the text using professional Markdown.
+    Formats the text using professional MarkdownV2.
     """
-    tracks_info = {
-        "sumo_intensive": {
-            "name": "سمو (مكثف)",
-            "quran": "ختمة فمي بشوق",
-            "dhikr": "الصلاة على النبي: 1000 مرة"
-        },
-        "sadad_medium": {
-            "name": "سداد (متوسط)",
-            "quran": "قراءة جزء كامل",
-            "dhikr": "الصلاة على النبي: 500 مرة"
-        },
-        "sakinah_easy": {
-            "name": "سكينة (ميسر)",
-            "quran": "قراءة نصف جزء",
-            "dhikr": "الصلاة على النبي: 100 مرة"
-        }
-    }
+    # Ensure day_index is within bounds
+    day_index = max(0, min(day_index, len(VARIABLE_TASKS) - 1))
 
-    track = tracks_info.get(track_key, tracks_info["sadad_medium"])
+    track = TRACKS_DATA.get(track_key, TRACKS_DATA["path_sadad_medium"])
+    var_task = VARIABLE_TASKS[day_index]
 
     msg = f"*صباح الوصال*\n\n"
-    msg += f"*الخطة اليومية - {track['name']}*\n\n"
-    msg += f"*مهمة اليوم المتغيرة: {DAY_ONE_TASKS['title']}*\n"
-    msg += f"{DAY_ONE_TASKS['description']}\n\n"
+    msg += f"*خطة اليوم لـ {track['name']}*\n\n"
+    msg += f"*المهمة المتغيرة:* {var_task['title']}\n"
+    msg += f"_{var_task['desc']}_\n\n"
     msg += f"*المهام الثابتة:*\n"
-    msg += f"- أذكار الصباح والمساء\n"
-    msg += f"- الورد القرآني: {track['quran']}\n"
-    msg += f"- {track['dhikr']}\n\n"
-    msg += f"*الجانب الروحي:*\n"
-    msg += f"{DAY_ONE_TASKS['spiritual_act']}\n\n"
+    msg += f"• أذكار الصباح والمساء\n"
+    msg += f"• {track['quran']}\n"
+    msg += f"• {track['dhikr']}\n\n"
+    msg += f"*تذكير:* ما لا يُدرك كله، لا يُترك جله\. ثباتكِ اليوم هو وصالكِ غداً\.\n\n"
     msg += "_هل تم إنجاز مهام اليوم؟_"
     
     return msg
+
+# رسالة الختام المؤثرة (الصفحة 7)
+CLOSING_MESSAGE = (
+    "*تهانينا على إتمام رحلتكِ مع وصال\!*\n\n"
+    "لقد أتممتِ رحلة عظيمة من الثبات والاجتهاد في فترة العذر الشرعي\. نسأل الله أن يتقبل منكِ صالح الأعمال وأن يثبتكِ على الطاعة دائماً\. تذكري أن هذه الأوراد والمهام هي زادكِ الروحي الذي يمكنكِ الاستمرار عليه في كل وقت\.\n\n"
+    "الآن، حان وقت العودة لوصال الصلاة، فاستقبليها بقلب خاشع ونفس مطمئنة، شاكرةً لله على نعمه وفضله\.\n\n"
+    "نرجو منكِ تقييم تجربتكِ مع وصال لمساعدتنا على التحسين والتطوير:\n"
+    "رابط نموذج التقييم" # Replace with actual link
+)
+
+# رسالة التقييم الليلية
+NIGHTLY_EVALUATION_PROMPT = "*كيف كان يومكِ مع وصال؟*\n\n" \
+                            "شاركينا مدى التزامكِ بمهام اليوم لنساعدكِ على الاستمرار\."
+
+# ردود أزرار التقييم الليلية
+NIGHTLY_EVALUATION_RESPONSES = {
+    "evaluation_done": "*ما شاء الله هنيئاً لكِ\!* ثباتكِ على الطاعة دليل صدق المحبة والامتثال\.",
+    "evaluation_some": "*لا بأس، كل خطوة نحو الله هي تقدم\!* تذكري أن القليل الدائم خير من الكثير المنقطع\. غداً يوم جديد وفرصة أفضل\.",
+    "evaluation_failed": "*لا تحزني، فكلنا نخطئ ونعود\!* المهم هو ألا نيأس من رحمة الله\. استغفري وتوكلي على الله، وغداً نبدأ من جديد بقوة وعزيمة أكبر\."
+}
