@@ -1,15 +1,15 @@
-# app.py
+# main.py
 import logging
 from flask import Flask, request
 from telegram import Update
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler
 
-# Import your bot handlers and configuration
+# استيراد المعالجات والإعدادات
 from config import TELEGRAM_BOT_TOKEN
-from database.db_handler import db_handler # Import db_handler to ensure it's initialized
+from database.db_handler import db_handler
 from handlers import start_command, handle_callback
 
-# Set up logging
+# إعداد السجلات
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO
 )
@@ -17,17 +17,17 @@ logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 
-# --- Telegram Bot Setup ---
+# --- إعداد بوت تليجرام ---
 application = (
     Application.builder()
     .token(TELEGRAM_BOT_TOKEN)
     .build()
 )
 
-# Import and start the scheduler
+# استيراد وبدء المجدول الزمني
 from services.scheduler import scheduler_instance
 
-# Register handlers
+# تسجيل المعالجات
 application.add_handler(CommandHandler("start", start_command))
 application.add_handler(CallbackQueryHandler(handle_callback))
 
@@ -38,13 +38,7 @@ def hello_world():
 
 @app.route("/set_webhook")
 async def set_webhook():
-    """
-    Run this route once to tell Telegram where to send updates.
-    Example: https://your-domain.com/set_webhook
-    """
-    # ملاحظة: يجب أن يبدأ الرابط بـ https وأن يكون متاحاً للإنترنت (استخدم ngrok)
-    # مثال: https://a1b2-c3d4.ngrok-free.app/telegram
-    public_url = "https://YOUR_NGROK_URL_HERE" 
+    public_url = "https://YOUR_NGROK_URL_HERE" # تأكد من تحديث هذا الرابط عند الاستخدام
     webhook_url = f"{public_url}/telegram"
     
     async with application:
@@ -53,9 +47,9 @@ async def set_webhook():
 
 @app.route("/telegram", methods=["POST"])
 async def telegram_webhook():
-    """Handle incoming Telegram updates."""
+    """التعامل مع التحديثات القادمة من تليجرام عبر Webhook."""
     try:
-        if not application.running: # Check if application is not running before initializing
+        if not application.running:
              await application.initialize()
              await application.start()
 
@@ -67,15 +61,15 @@ async def telegram_webhook():
     return "ok"
 
 if __name__ == "__main__":
-    print("--- 🚀 بوت وصال قيد التشغيل الآن بنظام Polling ---")
+    print("--- 🚀 بوت وصال قيد التشغيل الآن ---")
     
-    # 1. بدء المجدول الزمني (لإرسال الرسائل الصباحية والليلية)
+    # بدء المجدول الزمني
     try:
         scheduler_instance.start(application)
         print("✅ تم تفعيل المجدول الزمني بنجاح.")
     except Exception as e:
         print(f"⚠️ فشل بدء المجدول: {e}")
 
-    # 2. تشغيل البوت مباشرة
-    print("📡 البوت متصل الآن بخوادم تليجرام... جرب أرسل /start")
+    # تشغيل البوت بنظام Polling للتجربة المحلية
+    print("📡 البوت متصل الآن بنظام Polling... جرب أرسل /start")
     application.run_polling()

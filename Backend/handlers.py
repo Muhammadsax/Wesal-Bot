@@ -119,8 +119,8 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         
         response_message = NIGHTLY_EVALUATION_RESPONSES.get(data, "شكراً لمشاركتكِ\.")
         
-        # Store evaluation response in DB (optional, but good for analytics)
-        db_handler.update_user(user_id, evaluation_responses={"$push": {"timestamp": datetime.now(), "response": evaluation_type}})
+        # تحديث استجابة التقييم في قاعدة البيانات بشكل صحيح
+        db_handler.add_evaluation_response(user_id, evaluation_type)
 
         await query.edit_message_text(
             text=response_message,

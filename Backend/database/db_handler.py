@@ -79,6 +79,21 @@ class DBHandler:
                 return 7
         return None
 
+    def add_evaluation_response(self, user_id: int, response_type: str):
+        """
+        Adds a nightly evaluation response to the user's history.
+        """
+        self.users_collection.update_one(
+            {"user_id": user_id},
+            {"$push": {
+                "evaluation_responses": {
+                    "timestamp": datetime.now(),
+                    "response": response_type
+                }
+            }}
+        )
+        print(f"Added evaluation '{response_type}' for user {user_id}")
+
     def set_user_inactive(self, user_id: int):
         """
         Sets a user's status to 'inactive'.
