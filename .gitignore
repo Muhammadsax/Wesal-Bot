@@ -1,0 +1,44 @@
+# Environment & Secrets
+.env
+.env.*
+*.env
+Backend/.env
+
+# Telegram Serverless & Dependencies
+.tgcloud/
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+.pytest_cache/
+env/
+venv/
+.venv/
+
+# Binary & Executable Files
+*.exe
+*.dll
+*.so
+*.dylib
+*.winmd
+Backend/ngrok.exe
+Backend/Microsoft.Services.Store.winmd
+
+# OS & Editor generated files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Builds & Temporary Files
+dist/
+build/
+*.log

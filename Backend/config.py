@@ -1,2 +1,7 @@
-# config.py
-TELEGRAM_BOT_TOKEN = "8775370984:AAEM58P9lmhDipLFBWeK6yBhiNgpFUpXhh8"  
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# TELEGRAM_BOT_TOKEN is loaded from environment variables (.env)
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
